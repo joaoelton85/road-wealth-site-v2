@@ -416,6 +416,8 @@ import "../styles/calculadora-ir.css";
         const pgblPotential=compute(pgbl+pgblRoom);
         const pgblSavings=Math.max(0,current.tax-pgblPotential.tax);
         const pgblImpact=Math.max(0,withoutPgbl.tax-current.tax);
+        const pgblScenarioTotal=pgbl+pgblRoom;
+        const pgblTotalImpact=Math.max(0,withoutPgbl.tax-pgblPotential.tax);
 
         const child=parseMoney(data.get('childFund'));
         const elderly=parseMoney(data.get('elderlyFund'));
@@ -471,15 +473,17 @@ import "../styles/calculadora-ir.css";
 
           <div class="ir-result-block">
             <div class="eyebrow">PGBL · COMPARAÇÃO DE CENÁRIOS</div>
-            <div class="ir-result-lines">
-              <span><small>IR estimado sem contribuição PGBL</small><strong>${money.format(withoutPgbl.tax)}</strong></span>
-              <span><small>IR com o PGBL já informado</small><strong>${money.format(current.tax)}</strong></span>
-              <span><small>Diferença estimada do aporte informado</small><strong>${money.format(pgblImpact)}</strong></span>
-              <span><small>Espaço adicional até o limite de 12%</small><strong>${money.format(pgblRoom)}</strong></span>
-              <span><small>IR se completar esse espaço</small><strong>${money.format(pgblPotential.tax)}</strong></span>
-              <span><small>Redução adicional potencial</small><strong>${money.format(pgblSavings)}</strong></span>
+            <div class="ir-pgbl-comparison-wrap" role="region" aria-label="Tabela comparativa do impacto do PGBL" tabindex="0">
+              <table class="ir-pgbl-comparison">
+                <thead><tr><th scope="col">Cenário</th><th scope="col">Aporte PGBL</th><th scope="col">IR estimado</th><th scope="col">Redução vs. sem aporte</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row">Sem contribuição</th><td>${money.format(0)}</td><td>${money.format(withoutPgbl.tax)}</td><td>—</td></tr>
+                  <tr><th scope="row">Com aporte informado</th><td>${money.format(pgbl)}</td><td>${money.format(current.tax)}</td><td>${money.format(pgblImpact)}</td></tr>
+                  <tr><th scope="row">Com espaço adicional simulado</th><td>${money.format(pgblScenarioTotal)}</td><td>${money.format(pgblPotential.tax)}</td><td>${money.format(pgblTotalImpact)}</td></tr>
+                </tbody>
+              </table>
             </div>
-            <p class="ir-note">A simulação mostra separadamente o cenário sem PGBL, o aporte já informado e o preenchimento potencial do limite. A redução do imposto é um diferimento: resgates e benefícios do PGBL serão tributados conforme o regime escolhido.</p>
+            <p class="ir-note">A comparação mantém os demais dados constantes e mostra o IR antes das destinações incentivadas. O PGBL só reduz o imposto quando a dedução é elegível e as deduções legais são mais vantajosas; a redução é diferimento tributário, com tributação futura dos resgates e benefícios.</p>
             ${!current.eligible?'<p class="ir-note">A dedução de PGBL foi desativada porque a condição de elegibilidade não foi marcada.</p>':''}
           </div>
 
