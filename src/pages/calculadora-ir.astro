@@ -48,7 +48,7 @@ import "../styles/calculadora-ir.css";
                 <input type="checkbox" name="officialPensionCeiling" />
                 <span>Usar estimativa anual para empregado que contribuiu pelo teto do INSS em 2026</span>
               </label>
-              <small class="ir-help">Estimativa de R$ 988,09 por mês (R$ 11.857,08 em 12 meses), para empregado com remuneração no teto do INSS em todas as competências. Rendimentos tributáveis sem contribuição ao INSS não aumentam esse valor. Se trabalhou parte do ano, teve múltiplos vínculos, RPPS ou o informe indicar outro total, use o valor efetivamente recolhido.</small>
+              <div class="ir-field ir-inss-months" id="ir-inss-months" hidden><label class="ir-control"><span>Meses em que contribuiu pelo teto</span><input inputmode="numeric" name="monthsAtCeiling" type="number" min="1" max="12" step="1" value="12" /></label><small class="ir-help">A estimativa será calculada pelo número de meses informado. Para valores diferentes do teto mensal, informe o total efetivamente recolhido no campo acima.</small></div><small class="ir-help">Para empregado com remuneração no teto em cada competência, a estimativa é de R$ 988,09 por mês. Rendimentos tributáveis sem contribuição ao INSS não aumentam esse valor. Ajuste o número de meses ou informe o valor real do informe de rendimentos.</small>
             </div>
             <div class="ir-field">
               <label class="ir-control">
@@ -250,15 +250,19 @@ import "../styles/calculadora-ir.css";
       const EDUCATION_PER_PERSON=3561.50;
       const SIMPLIFIED_CAP=17640;
       const PGBL_RATE=.12;
-      const INSS_EMPLOYEE_ANNUAL_CEILING=11857.08;
+      const INSS_EMPLOYEE_MONTHLY_CEILING=988.09;
       const officialPensionField=form.elements.namedItem('officialPension');
       const officialPensionCeilingToggle=form.elements.namedItem('officialPensionCeiling');
+      const monthsAtCeiling=form.elements.namedItem('monthsAtCeiling');
+      const monthsAtCeilingWrap=document.getElementById('ir-inss-months');
       let savedOfficialPension='';
       const syncOfficialPension=()=>{
         if(!officialPensionField||!officialPensionCeilingToggle)return;
+        if(monthsAtCeilingWrap)monthsAtCeilingWrap.hidden=!officialPensionCeilingToggle.checked;
         if(officialPensionCeilingToggle.checked){
           if(!officialPensionField.readOnly)savedOfficialPension=officialPensionField.value;
-          officialPensionField.value=money.format(INSS_EMPLOYEE_ANNUAL_CEILING);
+          const months=Math.max(1,Math.min(12,Math.floor(Number(monthsAtCeiling?.value||12))));
+          officialPensionField.value=money.format(INSS_EMPLOYEE_MONTHLY_CEILING*months);
           officialPensionField.readOnly=true;
         }else{
           officialPensionField.readOnly=false;
@@ -266,6 +270,7 @@ import "../styles/calculadora-ir.css";
         }
       };
       officialPensionCeilingToggle?.addEventListener('change',syncOfficialPension);
+      monthsAtCeiling?.addEventListener('input',syncOfficialPension);
 
       const money=new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'});
       const parseMoney=value=>{
