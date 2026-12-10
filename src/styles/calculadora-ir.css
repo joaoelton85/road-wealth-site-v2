@@ -231,13 +231,13 @@
   line-height:1.5;
 }
 
-/* Metodologia alinhada à tipografia editorial das demais páginas. */
+/* Critérios em superfície clara, separados do rodapé escuro. */
 .ir-methodology{
-  padding-top:40px;
-  padding-bottom:46px;
+  padding-top:36px;
+  padding-bottom:38px;
   font-family:"Inter",Arial,sans-serif;
 }
-.ir-method-intro{margin-bottom:24px}
+.ir-method-intro{margin-bottom:20px}
 .ir-method-intro h2{
   font-family:"Questrial","Montserrat",Arial,sans-serif;
   font-weight:400;
@@ -245,45 +245,46 @@
 .ir-method-grid{
   display:grid;
   grid-template-columns:repeat(3,1fr);
-  gap:24px;
+  gap:28px;
 }
 .ir-method-grid article{
-  border-top:1px solid rgba(243,236,227,.20);
-  padding-top:16px;
+  border-top:1px solid var(--line);
+  padding-top:13px;
 }
 .ir-method-grid h3{
   font-family:"Montserrat",Arial,sans-serif;
-  font-size:18px;
+  font-size:16px;
   line-height:1.35;
   font-weight:500;
-  margin:0 0 9px;
+  margin:0 0 7px;
 }
 .ir-method-grid p{
   margin:0;
   font-family:"Inter",Arial,sans-serif;
-  font-size:15.5px;
-  line-height:1.58;
+  font-size:14px;
+  line-height:1.55;
   font-weight:400;
+  color:var(--muted);
 }
 .ir-disclaimer{
-  margin:28px 0 0;
-  padding-top:18px;
-  border-top:1px solid rgba(243,236,227,.20);
+  margin:22px 0 0;
+  padding-top:14px;
+  border-top:1px solid var(--line);
   font-family:"Inter",Arial,sans-serif;
-  font-size:13px;
-  line-height:1.6;
-  color:rgba(243,236,227,.72);
+  font-size:12px;
+  line-height:1.55;
+  color:var(--muted);
 }
 .ir-source-links{
   display:flex;
   gap:14px;
   flex-wrap:wrap;
-  margin-top:15px;
+  margin-top:12px;
   font-family:"Inter",Arial,sans-serif;
-  font-size:12.5px;
+  font-size:12px;
 }
 .ir-source-links a{
-  color:var(--sand);
+  color:var(--coffee);
   text-underline-offset:4px;
 }
 
