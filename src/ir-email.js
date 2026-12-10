@@ -2,7 +2,7 @@
 // Os valores recebidos não são gravados no cadastro de leads.
 const NUMERIC_FIELDS = [
   "incomeHolder","incomeDependents","officialPension","withheldTax",
-  "dependents","students","education","medical","alimony","totalIncome",
+  "dependents","education","medical","alimony","totalIncome",
   "pgbl","childFund","elderlyFund","culture","sport",
 ];
 export function calculateIr(inputs) {
@@ -13,7 +13,7 @@ export function calculateIr(inputs) {
     if (typeof n !== "number" || !Number.isFinite(n) || n < 0 || n > 1e9) return null;
     v[key] = n;
   }
-  for (const key of ["dependents","students"]) {
+  for (const key of ["dependents"]) {
     if (!Number.isInteger(v[key]) || v[key] > 30) return null;
   }
   if (typeof inputs.pgblEligible !== "boolean") return null;
@@ -38,7 +38,7 @@ export function calculateIr(inputs) {
     return Math.max(0,tax-annualReduction(gross,tax));
   };
   const pgblLimit = gross*.12;
-  const educationDeduction = Math.min(v.education,v.students*3561.50);
+  const educationDeduction = Math.min(v.education,(v.dependents+1)*3561.50);
   const dependentDeduction = v.dependents*2275.08;
   const simplifiedDeduction = Math.min(gross*.20,17640);
   const scenario = pgbl => {
@@ -54,19 +54,25 @@ export function calculateIr(inputs) {
     };
   };
   const current = scenario(v.pgbl);
+  const withoutPgblTax = scenario(0).tax;
+  const pgblImpact = Math.max(0,withoutPgblTax-current.tax);
   const pgblRoom = inputs.pgblEligible?Math.max(0,pgblLimit-v.pgbl):0;
   const pgblSavings = Math.max(0,current.tax-scenario(v.pgbl+pgblRoom).tax);
   const incentivesEntered = v.childFund+v.elderlyFund+v.culture+v.sport;
   const limit6 = current.tax*.06;
   const limit7 = current.tax*.07;
+  const childFundCap = current.tax*.03;
+  const elderlyFundCap = current.tax*.03;
+  const cultureCap = current.tax*.06;
+  const sportCap = current.tax*.07;
   const deductibleIncentives = Math.min(incentivesEntered,v.sport>0?limit7:limit6);
   const taxAfterIncentives = Math.max(0,current.tax-deductibleIncentives);
   const balance = taxAfterIncentives-v.withheldTax;
   const highIncomeAlert = (v.totalIncome>600000 || (!v.totalIncome && gross>600000));
   return {
     ...current,
-    gross, pgblLimit,pgbl:v.pgbl,pgblRoom,pgblSavings,
-    incentivesEntered,limit6,limit7,deductibleIncentives,taxAfterIncentives,
+    gross, pgblLimit,pgbl:v.pgbl,pgblRoom,pgblSavings,withoutPgblTax,pgblImpact,
+    incentivesEntered,limit6,limit7,childFundCap,elderlyFundCap,cultureCap,sportCap,deductibleIncentives,taxAfterIncentives,
     balance,balanceLabel:balance>0?"Saldo estimado a pagar":"Restituição estimada",
     highIncomeAlert
   };
@@ -86,15 +92,21 @@ export function buildIrEmail(report,name="") {
     ["Limite estimado de PGBL (12%)",cash(report.pgblLimit)],
     ["Aportes PGBL informados",cash(report.pgbl)],
     ["Espaço adicional estimado em PGBL",cash(report.pgblRoom)],
+    ["IR estimado sem contribuição PGBL",cash(report.withoutPgblTax)],
+    ["Diferença estimada do aporte PGBL informado",cash(report.pgblImpact)],
     ["Economia potencial ao completar PGBL",cash(report.pgblSavings)],
     ["Destinações incentivadas informadas",cash(report.incentivesEntered)],
     ["Referência global de 6%",cash(report.limit6)],
+    ["COMDICA: referência individual de 3% na declaração",cash(report.childFundCap)],
+    ["Fundo da pessoa idosa: referência individual de 3% na declaração",cash(report.elderlyFundCap)],
+    ["Cultura: referência de até 6%",cash(report.cultureCap)],
+    ["Esporte: referência de até 7%",cash(report.sportCap)],
     ["Referência de até 7% com esporte elegível",cash(report.limit7)],
     ["Abatimento considerado nesta simulação",cash(report.deductibleIncentives)],
     ["IR após destinações consideradas",cash(report.taxAfterIncentives)],
     [report.balanceLabel,cash(Math.abs(report.balance))]
   ];
-  const disclaimer="Esta é uma estimativa informativa, sujeita à elegibilidade e aos limites específicos de cada mecanismo. Não substitui a declaração oficial nem uma análise tributária individualizada. O espaço potencial de PGBL não é presumido como aporte realizado.";
+  const disclaimer="Esta é uma estimativa informativa, sujeita à elegibilidade e aos limites específicos de cada mecanismo. Os limites de incentivo não são cumulativos e dependem do momento da destinação e do projeto aprovado. A redução de IR por PGBL representa diferimento tributário, com tributação futura de resgates e benefícios. Não substitui a declaração oficial nem uma análise tributária individualizada.";
   const alert=report.highIncomeAlert?" Atenção: rendimentos acima de R$ 600 mil podem exigir avaliação da tributação mínima de altas rendas, não contemplada nesta simulação.":"";
   const text=[
     "SIMULAÇÃO ROAD | IMPOSTO DE RENDA E DOAÇÕES","",
