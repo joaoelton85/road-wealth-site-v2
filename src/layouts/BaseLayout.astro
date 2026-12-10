@@ -4,7 +4,6 @@ import Footer from "../components/Footer.astro";
 import MarketTicker from "../components/MarketTicker.astro";
 import MarketTools from "../components/MarketTools.astro";
 import ContactLauncher from "../components/ContactLauncher.astro";
-import RoadHighlights from "../components/RoadHighlights.astro";
 import { ClientRouter } from "astro:transitions";
 import "../styles/global.css";
 import "../styles/road-legacy-consolidated.css";
@@ -15,7 +14,6 @@ import "../styles/road-footer-desktop-v65-8.css";
 import "../styles/road-top-content-desktop-v65-11.css";
 const BUILD_VERSION = "65.11.0";
 const { title = "ROAD Wealth®", description = "ROAD Wealth — planejamento patrimonial e acompanhamento de investimentos, escritório integrante da Rede Meu Patrimônio.", active = "" } = Astro.props;
-const isHome = Astro.url.pathname === "/";
 const socialUrl = "https://roadwealth.com.br" + Astro.url.pathname;
 ---
 <!doctype html>
@@ -59,7 +57,6 @@ const socialUrl = "https://roadwealth.com.br" + Astro.url.pathname;
       </div>
       <MarketTicker />
     </div>
-    {isHome && <RoadHighlights />}
     <main>
       <slot />
     </main>
