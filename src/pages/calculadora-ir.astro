@@ -72,10 +72,17 @@ import "../styles/calculadora-ir.css";
             </div>
             <div class="ir-field">
               <label class="ir-control">
-                <span>Despesas de educação no ano</span>
-                <input inputmode="decimal" name="education" placeholder="R$ 0,00" autocomplete="off" />
+                <span>Dependentes em idade escolar</span>
+                <input inputmode="numeric" name="students" type="number" min="0" max="30" step="1" value="0" />
               </label>
-              <small class="ir-help">O cálculo aplica automaticamente o teto anual de R$ 3.561,50 por pessoa, considerando titular e dependentes como potenciais alunos. Informe gastos efetivamente pagos e dedutíveis; se algum dependente não teve despesa escolar, considere isso ao interpretar o limite estimado.</small>
+              <small class="ir-help">Informe quantos dependentes tiveram despesas de instrução dedutíveis no ano.</small>
+            </div>
+            <div class="ir-field">
+              <label class="ir-control">
+                <span>Gastos escolares efetivos <span class="optional">(opcional)</span></span>
+                <input inputmode="decimal" name="education" placeholder="Automático pelo limite" autocomplete="off" />
+              </label>
+              <small class="ir-help">Sem valor informado, considera R$ 3.561,50 por dependente em idade escolar. Se os gastos dedutíveis foram menores, informe o total efetivamente pago; a dedução nunca ultrapassa o limite por aluno.</small>
             </div>
             <div class="ir-field">
               <label class="ir-control">
@@ -237,7 +244,7 @@ import "../styles/calculadora-ir.css";
       let verificationToken='';
       let verificationWidget=null;
       let preparation=null;
-      const inputKeys=['incomeHolder','incomeDependents','officialPension','withheldTax','dependents','education','medical','alimony','totalIncome','pgbl','childFund','elderlyFund','culture','sport'];
+      const inputKeys=['incomeHolder','incomeDependents','officialPension','withheldTax','dependents','students','education','medical','alimony','totalIncome','pgbl','childFund','elderlyFund','culture','sport'];
 
       const DEPENDENT=2275.08;
       const EDUCATION_PER_PERSON=3561.50;
@@ -317,12 +324,15 @@ import "../styles/calculadora-ir.css";
         const gross=holder+dependentIncome;
         const official=parseMoney(data.get('officialPension'));
         const dependents=Math.max(0,Math.floor(Number(data.get('dependents')||0)));
+        const students=Math.max(0,Math.floor(Number(data.get('students')||0)));
         const education=parseMoney(data.get('education'));
+        const educationOverride=String(data.get('education')||'').trim()!=='';
         const medical=parseMoney(data.get('medical'));
         const alimony=parseMoney(data.get('alimony'));
         const eligible=data.get('pgblEligible')==='on';
 
-        const educationDeduction=Math.min(education,(dependents+1)*EDUCATION_PER_PERSON);
+        const educationLimit=students*EDUCATION_PER_PERSON;
+        const educationDeduction=educationOverride?Math.min(education,educationLimit):educationLimit;
         const dependentDeduction=dependents*DEPENDENT;
         const pgblLimit=gross*PGBL_RATE;
         const pgblDeduction=eligible?Math.min(pgblContribution,pgblLimit):0;
@@ -339,7 +349,7 @@ import "../styles/calculadora-ir.css";
         const tax=Math.min(legalTax,simplifiedTax);
 
         return {
-          gross,official,dependents,educationDeduction,dependentDeduction,
+          gross,official,dependents,students,educationDeduction,dependentDeduction,
           medical,alimony,eligible,pgblLimit,pgblDeduction,legalDeductions,
           simplifiedDeduction,legalBase,simplifiedBase,legalTax,simplifiedTax,regime,tax
         };
@@ -349,11 +359,12 @@ import "../styles/calculadora-ir.css";
         const data=new FormData(form);
         return {
           ...Object.fromEntries(inputKeys.map(key=>[key,
-            key==='dependents'
+            key==='dependents'||key==='students'
               ? Math.max(0,Math.floor(Number(data.get(key)||0)))
               : parseMoney(data.get(key))
           ])),
-          pgblEligible:data.get('pgblEligible')==='on'
+          pgblEligible:data.get('pgblEligible')==='on',
+          educationOverride:String(data.get('education')||'').trim()!==''
         };
       };
       const loadTurnstile=()=>new Promise((resolve,reject)=>{
@@ -453,6 +464,7 @@ import "../styles/calculadora-ir.css";
           <div class="ir-result-grid">
             <div><small>IR estimado atual</small><strong>${money.format(current.tax)}</strong></div>
             <div><small>Deduções legais</small><strong>${money.format(current.legalDeductions)}</strong></div>
+            <div><small>Educação considerada</small><strong>${money.format(current.educationDeduction)}</strong></div>
             <div><small>Desconto simplificado</small><strong>${money.format(current.simplifiedDeduction)}</strong></div>
             <div><small>${balanceLabel}</small><strong>${money.format(balanceValue)}</strong></div>
           </div>
