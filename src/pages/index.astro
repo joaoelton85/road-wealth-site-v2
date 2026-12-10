@@ -2,6 +2,7 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 import RoadMandala from "../components/RoadMandala.astro";
 import InstitutionPlatforms from "../components/InstitutionPlatforms.astro";
+import "../styles/home-carousel.css";
 ---
 <BaseLayout title="ROAD Wealth®" description="ROAD Wealth®: planejamento patrimonial e acompanhamento de investimentos, como escritório integrante da Rede Meu Patrimônio.">
   <section class="hero hero--road-photo section" id="inicio">
@@ -18,15 +19,91 @@ import InstitutionPlatforms from "../components/InstitutionPlatforms.astro";
     </div>
     <div class="hero-road-photo__veil" aria-hidden="true"></div>
     <div class="hero-road-photo__content">
-      <div class="eyebrow eyebrow--light">ROAD WEALTH®</div>
-      <h1><span>Seu patrimônio,</span><span>seu legado,</span><span>seu caminho.</span></h1>
-      <p class="lead">A&nbsp;ROAD oferece consultoria de investimentos e planejamento patrimonial como integrante da Rede Meu Patrimônio.</p>
-      <div class="actions">
-        <a class="btn btn--sand" href="/a-road/">Conheça a ROAD</a>
-        <a class="btn btn--outline-light" href="/patrimonio/#checkup-road" aria-label="Iniciar o Check-up Financeiro: 16 perguntas e análise por e-mail">Fazer Check-up Financeiro</a>
-        <a class="btn btn--outline-light" href="/calculadora-ir/" aria-label="Simular o Imposto de Renda e avaliar espaço para contribuição ao PGBL">Simular IR e PGBL</a>
+      <div class="home-carousel" id="home-carousel" aria-roledescription="carrossel" aria-label="Conheça os recursos da ROAD">
+        <article class="home-carousel__slide" data-home-slide aria-roledescription="slide" aria-label="1 de 4">
+          <div class="eyebrow eyebrow--light">ROAD WEALTH®</div>
+          <h1><span>Seu patrimônio,</span><span>seu legado,</span><span>seu caminho.</span></h1>
+          <p class="lead">A&nbsp;ROAD oferece consultoria de investimentos e planejamento patrimonial como integrante da Rede Meu Patrimônio.</p>
+          <div class="actions"><a class="btn btn--sand" href="/a-road/">Conheça a ROAD</a></div>
+        </article>
+        <article class="home-carousel__slide" data-home-slide aria-roledescription="slide" aria-label="2 de 4" hidden>
+          <div class="eyebrow eyebrow--light">PLANEJAMENTO TRIBUTÁRIO</div>
+          <h1>Simule o IR e avalie PGBL e destinações incentivadas.</h1>
+          <p class="lead">Compare cenários de contribuição ao PGBL e conheça o efeito de destinações elegíveis a fundos e projetos sociais.</p>
+          <div class="actions"><a class="btn btn--sand" href="/calculadora-ir/">Simular IR, PGBL e incentivos</a></div>
+        </article>
+        <article class="home-carousel__slide" data-home-slide aria-roledescription="slide" aria-label="3 de 4" hidden>
+          <div class="eyebrow eyebrow--light">CHECK-UP FINANCEIRO</div>
+          <h1>Entenda como está sua organização financeira.</h1>
+          <p class="lead">Responda a 16 perguntas e receba uma leitura inicial das áreas que merecem atenção no seu planejamento.</p>
+          <div class="actions"><a class="btn btn--sand" href="/patrimonio/#checkup-road" aria-label="Iniciar o Check-up Financeiro: 16 perguntas e análise por e-mail">Fazer Check-up Financeiro</a></div>
+        </article>
+        <article class="home-carousel__slide" data-home-slide aria-roledescription="slide" aria-label="4 de 4" hidden>
+          <div class="eyebrow eyebrow--light">GLOSSÁRIO ROAD</div>
+          <h1>Conceitos financeiros explicados com clareza.</h1>
+          <p class="lead">Consulte termos de investimentos e planejamento patrimonial em linguagem direta.</p>
+          <div class="actions"><a class="btn btn--sand" href="/glossario/">Acessar o Glossário</a></div>
+        </article>
+        <div class="home-carousel__controls" aria-label="Controles do carrossel">
+          <button class="home-carousel__arrow" type="button" data-home-prev aria-label="Chamada anterior">‹</button>
+          <div class="home-carousel__dots" role="group" aria-label="Escolher chamada">
+            <button class="home-carousel__dot" type="button" data-home-dot="0" aria-label="Chamada 1: ROAD Wealth" aria-current="true"></button>
+            <button class="home-carousel__dot" type="button" data-home-dot="1" aria-label="Chamada 2: Simulação de IR e PGBL" aria-current="false"></button>
+            <button class="home-carousel__dot" type="button" data-home-dot="2" aria-label="Chamada 3: Check-up Financeiro" aria-current="false"></button>
+            <button class="home-carousel__dot" type="button" data-home-dot="3" aria-label="Chamada 4: Glossário" aria-current="false"></button>
+          </div>
+          <button class="home-carousel__arrow" type="button" data-home-next aria-label="Próxima chamada">›</button>
+          <button class="home-carousel__pause" type="button" data-home-pause aria-label="Pausar rotação automática">Ⅱ</button>
+        </div>
+        <span class="home-carousel__hint">As chamadas mudam automaticamente. Use as setas ou os pontos para navegar.</span>
       </div>
     </div>
+    <script is:inline>
+      (() => {
+        const init = () => {
+          const root = document.getElementById("home-carousel");
+          if (!root || root.dataset.bound === "true") return;
+          root.dataset.bound = "true";
+          const slides = [...root.querySelectorAll("[data-home-slide]")];
+          const dots = [...root.querySelectorAll("[data-home-dot]")];
+          const pause = root.querySelector("[data-home-pause]");
+          const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+          let current = 0;
+          let timer = null;
+          let paused = reducedMotion;
+          const show = (index) => {
+            current = (index + slides.length) % slides.length;
+            slides.forEach((slide, i) => {
+              slide.hidden = i !== current;
+              slide.setAttribute("aria-hidden", i === current ? "false" : "true");
+            });
+            dots.forEach((dot, i) => dot.setAttribute("aria-current", i === current ? "true" : "false"));
+          };
+          const stop = () => { if (timer) window.clearInterval(timer); timer = null; };
+          const start = () => {
+            stop();
+            if (!paused) timer = window.setInterval(() => show(current + 1), 8000);
+          };
+          root.querySelector("[data-home-prev]")?.addEventListener("click", () => { show(current - 1); start(); });
+          root.querySelector("[data-home-next]")?.addEventListener("click", () => { show(current + 1); start(); });
+          dots.forEach((dot) => dot.addEventListener("click", () => { show(Number(dot.dataset.homeDot)); start(); }));
+          pause?.addEventListener("click", () => {
+            paused = !paused;
+            pause.textContent = paused ? "▶" : "Ⅱ";
+            pause.setAttribute("aria-label", paused ? "Retomar rotação automática" : "Pausar rotação automática");
+            start();
+          });
+          root.addEventListener("mouseenter", stop);
+          root.addEventListener("mouseleave", start);
+          root.addEventListener("focusin", stop);
+          root.addEventListener("focusout", (event) => { if (!root.contains(event.relatedTarget)) start(); });
+          show(0);
+          start();
+        };
+        init();
+        document.addEventListener("astro:page-load", init);
+      })();
+    </script>
   </section>
 
   <section class="section section--white home-institutions" id="instituicoes">
