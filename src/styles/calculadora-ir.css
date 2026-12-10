@@ -195,6 +195,14 @@
   gap:9px;
 }
 .ir-result-block .ir-result-lines strong{font-size:15px}
+.ir-pgbl-comparison-wrap{max-width:100%;overflow-x:auto;border:1px solid var(--line);border-radius:13px;background:#fff}
+.ir-pgbl-comparison{width:100%;min-width:560px;border-collapse:collapse;font-family:"Inter",Arial,sans-serif;font-size:12px;line-height:1.4}
+.ir-pgbl-comparison th,.ir-pgbl-comparison td{padding:11px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.ir-pgbl-comparison thead th{background:#f8f5f0;color:var(--muted);font-size:10px;font-weight:600;letter-spacing:.02em}
+.ir-pgbl-comparison th:first-child{text-align:left;white-space:normal}
+.ir-pgbl-comparison tbody th{color:var(--coffee);font-weight:500}
+.ir-pgbl-comparison tbody tr:last-child th,.ir-pgbl-comparison tbody tr:last-child td{border-bottom:0}
+.ir-pgbl-comparison tbody tr:last-child{background:rgba(67,114,107,.07)}
 .ir-result-lines span{display:block}
 .ir-note{
   font-family:"Inter",Arial,sans-serif;
