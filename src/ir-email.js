@@ -59,7 +59,9 @@ export function calculateIr(inputs) {
   const withoutPgblTax = scenario(0).tax;
   const pgblImpact = Math.max(0,withoutPgblTax-current.tax);
   const pgblRoom = inputs.pgblEligible?Math.max(0,pgblLimit-v.pgbl):0;
-  const pgblSavings = Math.max(0,current.tax-scenario(v.pgbl+pgblRoom).tax);
+  const pgblPotential = scenario(v.pgbl+pgblRoom);
+  const pgblSavings = Math.max(0,current.tax-pgblPotential.tax);
+  const pgblTotalImpact = Math.max(0,withoutPgblTax-pgblPotential.tax);
   const incentivesEntered = v.childFund+v.elderlyFund+v.culture+v.sport;
   const limit6 = current.tax*.06;
   const limit7 = current.tax*.07;
@@ -74,6 +76,7 @@ export function calculateIr(inputs) {
   return {
     ...current,
     gross, pgblLimit,pgbl:v.pgbl,pgblRoom,pgblSavings,withoutPgblTax,pgblImpact,
+    pgblPotentialTax:pgblPotential.tax,pgblScenarioTotal:v.pgbl+pgblRoom,pgblTotalImpact,
     incentivesEntered,limit6,limit7,childFundCap,elderlyFundCap,cultureCap,sportCap,deductibleIncentives,taxAfterIncentives,
     balance,balanceLabel:balance>0?"Saldo estimado a pagar":"Restituição estimada",
     highIncomeAlert
@@ -86,6 +89,11 @@ const cash=n=>new Intl.NumberFormat("pt-BR",{style:"currency",currency:"BRL"}).f
 const safe=s=>String(s).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
 export function buildIrEmail(report,name="") {
   const greeting=name?"Olá, "+name+".":"Olá!";
+  const comparisonRows=[
+    ["Sem contribuição",cash(0),cash(report.withoutPgblTax),"—"],
+    ["Com aporte informado",cash(report.pgbl),cash(report.tax),cash(report.pgblImpact)],
+    ["Com espaço adicional simulado",cash(report.pgblScenarioTotal),cash(report.pgblPotentialTax),cash(report.pgblTotalImpact)],
+  ];
   const rows=[
     ["Regime mais vantajoso na estimativa",report.regime],
     ["IR estimado antes das destinações",cash(report.tax)],
@@ -114,12 +122,16 @@ export function buildIrEmail(report,name="") {
   const text=[
     "SIMULAÇÃO ROAD | IMPOSTO DE RENDA E DOAÇÕES","",
     greeting,"Segue o resumo da simulação realizada no site da ROAD.","",
+    "COMPARAÇÃO DO EFEITO DO PGBL (IR antes dos incentivos):",
+    ...comparisonRows.map(([scenario,contribution,tax,reduction])=>scenario+" | aporte: "+contribution+" | IR estimado: "+tax+" | redução vs. sem aporte: "+reduction),"",
     ...rows.map(([label,value])=>label+": "+value),"",
     disclaimer+alert,"",
     "Com informações adicionais sobre seu contexto familiar e patrimonial, a ROAD pode aprofundar esta análise.",
     "Converse com a ROAD: "+ORIGIN+"/contato/","",
     "Seu patrimônio, seu legado, seu caminho."
   ].join("\n");
+  const comparisonTableRows=comparisonRows.map(([scenario,contribution,tax,reduction])=>
+    '<tr><th scope="row" style="text-align:left;padding:9px 7px;border-bottom:1px solid '+LINE+';font:600 11px Inter,Arial,sans-serif;color:'+COFFEE+';">'+safe(scenario)+'</th><td align="right" style="padding:9px 7px;border-bottom:1px solid '+LINE+';font:11px Inter,Arial,sans-serif;color:'+MUTED+';">'+safe(contribution)+'</td><td align="right" style="padding:9px 7px;border-bottom:1px solid '+LINE+';font:11px Inter,Arial,sans-serif;color:'+COFFEE+';">'+safe(tax)+'</td><td align="right" style="padding:9px 7px;border-bottom:1px solid '+LINE+';font:11px Inter,Arial,sans-serif;color:'+COFFEE+';">'+safe(reduction)+'</td></tr>').join("");
   const tableRows=rows.map(([label,value],i)=>
     '<tr><td style="padding:10px 12px;border-bottom:1px solid '+LINE+';font:13px Inter,Arial,sans-serif;color:'+MUTED+';">'+safe(label)+'</td><td align="right" style="padding:10px 12px;border-bottom:1px solid '+LINE+';font:600 13px Montserrat,Arial,sans-serif;color:'+COFFEE+';">'+safe(value)+'</td></tr>').join("");
   const html='<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>'+
@@ -129,6 +141,9 @@ export function buildIrEmail(report,name="") {
     '<p style="margin:0 0 10px;font:600 12px Montserrat,Arial,sans-serif;letter-spacing:1.5px;color:'+COFFEE+';">ROAD WEALTH · SIMULAÇÃO 2026</p>'+
     '<h1 style="margin:0 0 16px;font:400 29px Questrial,Arial,sans-serif;color:'+COFFEE+';">Imposto de Renda e doações</h1>'+
     '<p style="font:15px/1.6 Inter,Arial,sans-serif;color:'+MUTED+';">'+safe(greeting)+' Segue o resumo dos resultados calculados a partir dos dados informados.</p>'+
+    '<h2 style="font:600 17px Montserrat,Arial,sans-serif;margin:20px 0 9px;">Comparação do efeito do PGBL</h2>'+
+    '<div style="overflow-x:auto;"><table width="100%" cellspacing="0" cellpadding="0" border="0" style="border-collapse:collapse;min-width:500px;"><thead><tr><th align="left" style="padding:8px 7px;border-bottom:1px solid '+LINE+';font:600 10px Inter,Arial,sans-serif;color:'+MUTED+';">Cenário</th><th align="right" style="padding:8px 7px;border-bottom:1px solid '+LINE+';font:600 10px Inter,Arial,sans-serif;color:'+MUTED+';">Aporte</th><th align="right" style="padding:8px 7px;border-bottom:1px solid '+LINE+';font:600 10px Inter,Arial,sans-serif;color:'+MUTED+';">IR estimado</th><th align="right" style="padding:8px 7px;border-bottom:1px solid '+LINE+';font:600 10px Inter,Arial,sans-serif;color:'+MUTED+';">Redução vs. sem aporte</th></tr></thead><tbody>'+comparisonTableRows+'</tbody></table></div>'+
+    '<p style="font:11px/1.5 Inter,Arial,sans-serif;color:'+MUTED+';margin:8px 0 16px;">Comparação antes das destinações incentivadas, mantendo os demais dados constantes. O efeito depende da elegibilidade e da escolha pelo regime de deduções legais.</p>'+
     '<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" bgcolor="'+SAND+'" style="background:'+SAND+';"><tr><td style="padding:12px;">'+
     '<table width="100%" role="presentation" cellspacing="0" cellpadding="0" border="0" style="background:#fff;">'+tableRows+'</table></td></tr></table>'+
     '<p style="font:12px/1.6 Inter,Arial,sans-serif;color:'+MUTED+';margin:16px 0;">'+safe(disclaimer+alert)+'</p>'+
