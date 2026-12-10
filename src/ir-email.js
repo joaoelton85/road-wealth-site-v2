@@ -2,7 +2,7 @@
 // Os valores recebidos não são gravados no cadastro de leads.
 const NUMERIC_FIELDS = [
   "incomeHolder","incomeDependents","officialPension","withheldTax",
-  "dependents","education","medical","alimony","totalIncome",
+  "dependents","students","education","medical","alimony","totalIncome",
   "pgbl","childFund","elderlyFund","culture","sport",
 ];
 export function calculateIr(inputs) {
@@ -13,10 +13,10 @@ export function calculateIr(inputs) {
     if (typeof n !== "number" || !Number.isFinite(n) || n < 0 || n > 1e9) return null;
     v[key] = n;
   }
-  for (const key of ["dependents"]) {
+  for (const key of ["dependents","students"]) {
     if (!Number.isInteger(v[key]) || v[key] > 30) return null;
   }
-  if (typeof inputs.pgblEligible !== "boolean") return null;
+  if (typeof inputs.pgblEligible !== "boolean" || typeof inputs.educationOverride !== "boolean") return null;
 
   const gross = v.incomeHolder + v.incomeDependents;
   if (gross <= 0 || gross > 1e9) return null;
@@ -38,7 +38,8 @@ export function calculateIr(inputs) {
     return Math.max(0,tax-annualReduction(gross,tax));
   };
   const pgblLimit = gross*.12;
-  const educationDeduction = Math.min(v.education,(v.dependents+1)*3561.50);
+  const educationLimit = v.students*3561.50;
+  const educationDeduction = inputs.educationOverride?Math.min(v.education,educationLimit):educationLimit;
   const dependentDeduction = v.dependents*2275.08;
   const simplifiedDeduction = Math.min(gross*.20,17640);
   const scenario = pgbl => {
@@ -50,6 +51,7 @@ export function calculateIr(inputs) {
       tax:Math.min(legalTax,simplifiedTax),
       regime:legalTax<=simplifiedTax?"Deduções legais":"Desconto simplificado",
       legalDeductions,
+      educationDeduction,
       simplifiedDeduction,
     };
   };
@@ -88,6 +90,7 @@ export function buildIrEmail(report,name="") {
     ["Regime mais vantajoso na estimativa",report.regime],
     ["IR estimado antes das destinações",cash(report.tax)],
     ["Deduções legais",cash(report.legalDeductions)],
+    ["Despesas de educação consideradas",cash(report.educationDeduction)],
     ["Desconto simplificado",cash(report.simplifiedDeduction)],
     ["Limite estimado de PGBL (12%)",cash(report.pgblLimit)],
     ["Aportes PGBL informados",cash(report.pgbl)],
