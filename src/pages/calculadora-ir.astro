@@ -75,7 +75,7 @@ import "../styles/calculadora-ir.css";
                 <span>Despesas de educação no ano</span>
                 <input inputmode="decimal" name="education" placeholder="R$ 0,00" autocomplete="off" />
               </label>
-              <small class="ir-help">O cálculo aplica automaticamente o teto anual de R$ 3.561,50 por pessoa, considerando titular e dependentes informados. Informe apenas despesas escolares dedutíveis; o teto vale individualmente.</small>
+              <small class="ir-help">O cálculo aplica automaticamente o teto anual de R$ 3.561,50 por pessoa, considerando titular e dependentes como potenciais alunos. Informe gastos efetivamente pagos e dedutíveis; se algum dependente não teve despesa escolar, considere isso ao interpretar o limite estimado.</small>
             </div>
             <div class="ir-field">
               <label class="ir-control">
@@ -478,8 +478,8 @@ import "../styles/calculadora-ir.css";
               <span><small>Referência global de 6%</small><strong>${money.format(limit6)}</strong></span>
               <span><small>COMDICA: até 3% em destinação na declaração</small><strong>${money.format(childFundCap)}</strong></span>
               <span><small>Fundo da pessoa idosa: até 3% na declaração</small><strong>${money.format(elderlyFundCap)}</strong></span>
-              <span><small>Cultura: referência de até 6%</small><strong>${money.format(cultureCap)}</strong></span>
-              <span><small>Esporte: limite próprio de até 7%</small><strong>${money.format(sportCap)}</strong></span>
+              <span><small>Cultura: referência de até 6% no conjunto</small><strong>${money.format(cultureCap)}</strong></span>
+              <span><small>Esporte: referência global de até 7% no conjunto</small><strong>${money.format(sportCap)}</strong></span>
               <span><small>Destinações já informadas</small><strong>${money.format(incentivesEntered)}</strong></span>
             </div>
             <p class="ir-note">Os percentuais não são cumulativos. COMDICA e fundo da pessoa idosa podem receber até 3% cada quando a destinação é feita diretamente na declaração; cultura e esporte dependem de projeto aprovado. O conjunto dos incentivos está sujeito ao limite global aplicável (6% ou até 7% com esporte elegível) e às regras do ano-calendário.</p>
