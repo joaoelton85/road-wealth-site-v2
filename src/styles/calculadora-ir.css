@@ -84,6 +84,7 @@
   border-color:var(--coffee);
   box-shadow:0 0 0 3px rgba(72,58,47,.08);
 }
+.ir-form input[readonly]{background:#f6f2ed;color:var(--muted);cursor:default}
 
 .ir-field--checkbox{align-items:start}
 .ir-checkbox{
@@ -193,6 +194,7 @@
   grid-template-columns:1fr 1fr;
   gap:9px;
 }
+.ir-result-block .ir-result-lines strong{font-size:15px}
 .ir-result-lines span{display:block}
 .ir-note{
   font-family:"Inter",Arial,sans-serif;
